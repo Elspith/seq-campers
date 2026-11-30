@@ -54,6 +54,16 @@ export function isSalePhoto(filename) {
   return /(^|[-_\s])sale(?=[-_\s.]|$)/i.test(filename || '')
 }
 
+// Move the first sale banner photo (see isSalePhoto) to the front, wherever
+// it sits in the listing's photos, so staff don't have to drag it to the top
+// in Studio (Maud, 30 Nov 2026). Takes and returns [{ url, name }].
+export function saleFirst(refs) {
+  const list = (refs || []).filter((p) => p && p.url)
+  const i = list.findIndex((p) => isSalePhoto(p.name))
+  if (i <= 0) return list
+  return [list[i], ...list.slice(0, i), ...list.slice(i + 1)]
+}
+
 export function sanityImage(url, opts = {}) {
   if (!url) return null
   const params = new URLSearchParams()
@@ -144,18 +154,24 @@ export async function getForSaleCaravans(stockType = null) {
       _id, title, slug, price, status, condition, stockType, brollVideoUrl,
       "brollVideoFileUrl": brollVideoFile.asset->url,
       "brand": brand->name,
-      "mainImage": photos[0].asset->url,
-      "mainImageName": photos[0].asset->originalFilename,
+      "photoRefs": photos[]{ "url": asset->url, "name": asset->originalFilename },
       specs { sleeps, length, tareWeight, year },
       compliance { stockNumber }
     }
   `)
   // Normalise slug to the same safe form getAllCaravanPaths produces so
   // card href links point at URLs that actually exist in the build output.
-  return raw.map((c) => ({
-    ...c,
-    slug: { current: safeSlug(c.slug?.current) || safeSlug(c.title) },
-  }))
+  // The tile image is the sale banner if the van has one anywhere in its
+  // photos, otherwise its first photo.
+  return raw.map(({ photoRefs, ...c }) => {
+    const lead = saleFirst(photoRefs)[0] || null
+    return {
+      ...c,
+      mainImage: lead ? lead.url : null,
+      mainImageName: lead ? lead.name : null,
+      slug: { current: safeSlug(c.slug?.current) || safeSlug(c.title) },
+    }
+  })
 }
 
 export async function getUsedCaravans() {
@@ -201,13 +217,12 @@ export async function getCaravan(slug) {
   })
   if (!match) return null
 
-  return client.fetch(
+  const caravan = await client.fetch(
     `
     *[_id == $id][0] {
       _id, title, price, status, condition, description, features, topFeatures,
       "brand": brand->name,
-      "photos": photos[].asset->url,
-      "firstPhotoName": photos[0].asset->originalFilename,
+      "photoRefs": photos[]{ "url": asset->url, "name": asset->originalFilename },
       heroVideo,
       "videos": videos[],
       specs,
@@ -220,6 +235,15 @@ export async function getCaravan(slug) {
   `,
     { id: match._id }
   )
+  if (!caravan) return null
+  // A sale banner leads the gallery wherever it sits in Studio.
+  const { photoRefs, ...rest } = caravan
+  const ordered = saleFirst(photoRefs)
+  return {
+    ...rest,
+    photos: ordered.map((p) => p.url),
+    firstPhotoName: ordered[0] ? ordered[0].name : null,
+  }
 }
 
 export async function getSoldCaravans() {

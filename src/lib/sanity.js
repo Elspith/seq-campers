@@ -154,7 +154,7 @@ export async function getForSaleCaravans(stockType = null) {
       _id, title, slug, price, status, condition, stockType, brollVideoUrl,
       "brollVideoFileUrl": brollVideoFile.asset->url,
       "brand": brand->name,
-      "photoRefs": photos[]{ "url": asset->url, "name": asset->originalFilename },
+      "photoRefs": photos[]{ "url": asset->url, "name": asset->originalFilename, alt },
       specs { sleeps, length, tareWeight, year },
       compliance { stockNumber }
     }
@@ -169,6 +169,7 @@ export async function getForSaleCaravans(stockType = null) {
       ...c,
       mainImage: lead ? lead.url : null,
       mainImageName: lead ? lead.name : null,
+      mainImageAlt: lead && lead.alt ? lead.alt : null,
       slug: { current: safeSlug(c.slug?.current) || safeSlug(c.title) },
     }
   })
@@ -222,7 +223,7 @@ export async function getCaravan(slug) {
     *[_id == $id][0] {
       _id, title, price, status, condition, description, features, topFeatures,
       "brand": brand->name,
-      "photoRefs": photos[]{ "url": asset->url, "name": asset->originalFilename },
+      "photoRefs": photos[]{ "url": asset->url, "name": asset->originalFilename, alt, caption },
       heroVideo,
       "videos": videos[],
       specs,
@@ -242,6 +243,9 @@ export async function getCaravan(slug) {
   return {
     ...rest,
     photos: ordered.map((p) => p.url),
+    // Alt text and captions typed on each photo in Studio, in the same order.
+    photoAlts: ordered.map((p) => (p.alt || '').trim()),
+    photoCaptions: ordered.map((p) => (p.caption || '').trim()),
     firstPhotoName: ordered[0] ? ordered[0].name : null,
   }
 }

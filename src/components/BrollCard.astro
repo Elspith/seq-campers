@@ -48,7 +48,7 @@ const leadText = showPrice ? priceLabel : modelLine
       <img
         class="broll-sale-img"
         src={sanityImage(saleImage, { w: 960 })}
-        alt={`${c.title} - on sale`}
+        alt={c.mainImageAlt || `${c.title} - on sale`}
         loading="lazy"
       />
     ) : fileUrl ? (
@@ -76,7 +76,7 @@ const leadText = showPrice ? priceLabel : modelLine
     ) : c.mainImage ? (
       <img
         src={sanityImage(c.mainImage, { w: 640 })}
-        alt={c.title}
+        alt={c.mainImageAlt || c.title}
         loading="lazy"
       />
     ) : (

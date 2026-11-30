@@ -226,16 +226,22 @@ const productSchema = {
           <>
             <div class="photo-gallery">
               {caravan.photos.map((url, i) => (
+                <Fragment>
                 <img
                   class="gallery-img"
                   style={i === 0 && isSalePhoto(caravan.firstPhotoName) ? 'aspect-ratio:4/3;' : undefined}
                   src={sanityImage(url, { w: i === 0 ? 1200 : 600 })}
                   srcset={sanitySrcset(url, i === 0 ? [640, 960, 1200, 1600] : [320, 480, 640])}
                   sizes={i === 0 ? '(max-width: 1024px) 100vw, 65vw' : '(max-width: 1024px) 50vw, 32vw'}
-                  alt={`${caravan.title} photo ${i + 1}`}
+                  alt={caravan.photoAlts?.[i] || `${caravan.title} photo ${i + 1}`}
                   loading={i === 0 ? 'eager' : 'lazy'}
                   data-full={sanityImage(url, { w: 1600 })}
+                  data-caption={caravan.photoCaptions?.[i] || ''}
                 />
+                {i === 0 && caravan.photoCaptions?.[0] && (
+                  <p class="lead-caption">{caravan.photoCaptions[0]}</p>
+                )}
+                </Fragment>
               ))}
             </div>
             <p class="gallery-hint">Tap any photo to enlarge &middot; {caravan.photos.length} photo{caravan.photos.length !== 1 ? 's' : ''}</p>
@@ -607,6 +613,7 @@ const productSchema = {
     <button class="lb-btn lb-prev" aria-label="Previous photo">&#8249;</button>
     <img class="lb-img" src="" alt="" />
     <button class="lb-btn lb-next" aria-label="Next photo">&#8250;</button>
+    <div class="lb-caption" hidden></div>
     <div class="lb-counter"></div>
   </div>
 
@@ -616,15 +623,18 @@ const productSchema = {
       if (!imgs.length) return
       var urls = imgs.map(function (im) { return im.getAttribute('data-full') || im.src })
       var alts = imgs.map(function (im) { return im.alt || '' })
+      var caps = imgs.map(function (im) { return im.getAttribute('data-caption') || '' })
       var box = document.getElementById('lightbox')
       if (!box) return
       var lbImg = box.querySelector('.lb-img')
       var counter = box.querySelector('.lb-counter')
+      var capEl = box.querySelector('.lb-caption')
       var idx = 0
       function show(i) {
         idx = (i + urls.length) % urls.length
         lbImg.src = urls[idx]
         lbImg.alt = alts[idx]
+        if (capEl) { capEl.textContent = caps[idx]; capEl.hidden = !caps[idx] }
         counter.textContent = (idx + 1) + ' / ' + urls.length
       }
       function open(i) { show(i); box.hidden = false; box.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden' }
@@ -646,6 +656,20 @@ const productSchema = {
   <style>
     .gallery-img { cursor: zoom-in; }
     .gallery-hint { margin: 10px 0 0; font-size: 0.82rem; color: var(--muted); text-align: center; }
+    /* Caption typed on the lead photo in Studio, shown right under it. */
+    .lead-caption { grid-column: 1 / -1; margin: -6px 0 2px; font-size: 0.95rem; line-height: 1.45; color: var(--muted); }
+    .lb-caption {
+      position: absolute;
+      bottom: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(90vw, 760px);
+      text-align: center;
+      color: #fff;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
     .lightbox {
       position: fixed;
       inset: 0;

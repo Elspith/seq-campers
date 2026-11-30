@@ -3,7 +3,7 @@ import Site from '../../layouts/Site.astro'
 import BrollCard from '../../components/BrollCard.astro'
 import ReserveCta from '../../components/ReserveCta.astro'
 import YoutubeSubscribeBar from '../../components/YoutubeSubscribeBar.astro'
-import { getStockCaravans } from '../../lib/sanity.js'
+import { getStockCaravans, pinRank } from '../../lib/sanity.js'
 
 let caravans = []
 try {
@@ -22,7 +22,11 @@ try {
 // reappearing" Kyle couldn't find in Sanity - because they were never in
 // Sanity; the code invented them whenever real stock dropped below 15. The
 // generator has been removed so the page now mirrors the real stock exactly.
-let tiles = [...caravans].sort((a, b) => (b.price || 0) - (a.price || 0))
+// Order: pinned units first (see PINNED_STOCK_NUMBERS), then new stock units,
+// then used vans, each group most expensive first.
+const isNew = (c) => (c.stockType === 'new' ? 0 : 1)
+let tiles = [...caravans].sort((a, b) =>
+  (pinRank(a) - pinRank(b)) || (isNew(a) - isNew(b)) || ((b.price || 0) - (a.price || 0)))
 
 const description = `New and used off-road caravans, off-grid hybrids and 4x4 camper vans ready to tow away from SEQ Campers on the Sunshine Coast, Queensland. Hand-picked Kimberley Kampers and Stockman Products stock with walk-around video for every van. Affordable off-road caravan to luxury off-grid options.`
 ---

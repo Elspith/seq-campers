@@ -3,7 +3,7 @@ import Site from '../../layouts/Site.astro'
 import BrollCard from '../../components/BrollCard.astro'
 import ReserveCta from '../../components/ReserveCta.astro'
 import YoutubeSubscribeBar from '../../components/YoutubeSubscribeBar.astro'
-import { getNewCaravans, getSiteSettings, getAllModelPricing, youtubeId } from '../../lib/sanity.js'
+import { getNewCaravans, pinRank, getSiteSettings, getAllModelPricing, youtubeId } from '../../lib/sanity.js'
 import { getModelPage } from '../../data/model-pages.js'
 
 let caravans = []
@@ -33,7 +33,8 @@ const pricingByModel = Object.fromEntries((modelPricingList || []).map((p) => [p
 const reserveCta = (settings?.reserveCta?.enabled && settings.reserveCta.stripeUrl) ? settings.reserveCta : null
 
 // Sort caravans by price descending (most expensive first) per Bart 8 Jun.
-caravans = [...caravans].sort((a, b) => (b.price || 0) - (a.price || 0))
+// Pinned units first (PINNED_STOCK_NUMBERS in lib/sanity.js), then price.
+caravans = [...caravans].sort((a, b) => (pinRank(a) - pinRank(b)) || ((b.price || 0) - (a.price || 0)))
 
 const brands = [...new Set(caravans.map((c) => c.brand).filter(Boolean))].sort()
 
@@ -108,7 +109,7 @@ const description = `New off-road caravans, off-grid hybrids and 4x4 camper vans
         <div class="section-header" style="justify-content:center; text-align:center; flex-direction:column; gap:6px; margin-bottom:18px;">
           <div class="page-eyebrow" style="color:var(--rust);">Available now</div>
           <h2 class="section-title">New caravans on the floor.</h2>
-          <p style="color:var(--muted); margin-top:6px;">{caravans.length} new caravan{caravans.length !== 1 ? 's' : ''} ready or about to land - most expensive first. Tap any tile to see the full spec.</p>
+          <p style="color:var(--muted); margin-top:6px;">{caravans.length} new caravan{caravans.length !== 1 ? 's' : ''} ready or about to land. Tap any tile to see the full spec.</p>
         </div>
 
         {brands.length > 1 && (

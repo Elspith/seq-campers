@@ -174,6 +174,16 @@ export async function getStockCaravans() {
   return getForSaleCaravans()
 }
 
+// Units pinned to the top of /stock and /new, by SEQ stock number, in this
+// order. Breath #0380 carries the Christmas Special to 24 Dec 2026 (Maud,
+// 30 Nov 2026). Empty the list to go back to plain price order.
+export const PINNED_STOCK_NUMBERS = ['0380']
+
+export function pinRank(c) {
+  const i = PINNED_STOCK_NUMBERS.indexOf(String(c?.compliance?.stockNumber || ''))
+  return i === -1 ? PINNED_STOCK_NUMBERS.length : i
+}
+
 export async function getCaravan(slug) {
   // First fetch all caravans (cheap - just title/slug/_id) so we can
   // match the safe-slugified version against the cleaned slug requested.

@@ -3,16 +3,17 @@ import Site from '../../layouts/Site.astro'
 import BrollCard from '../../components/BrollCard.astro'
 import ReserveCta from '../../components/ReserveCta.astro'
 import YoutubeSubscribeBar from '../../components/YoutubeSubscribeBar.astro'
-import { getUsedCaravans } from '../../lib/sanity.js'
+import { getStockCaravans } from '../../lib/sanity.js'
 
 let caravans = []
 try {
-  caravans = await getUsedCaravans()
+  caravans = await getStockCaravans()
 } catch (err) {
   console.warn('Sanity unreachable for /stock:', err.message)
 }
 
-// Every used van is a B-roll video tile. The page shows ONLY real Sanity
+// Every van for sale (used, plus new stock units, which also show on /new)
+// is a B-roll video tile. The page shows ONLY real Sanity
 // listings, most expensive first.
 //
 // NOTE (16 Jul): the grid used to be topped up to 15 tiles with synthetic
@@ -23,7 +24,7 @@ try {
 // generator has been removed so the page now mirrors the real stock exactly.
 let tiles = [...caravans].sort((a, b) => (b.price || 0) - (a.price || 0))
 
-const description = `Used off-road caravans, off-grid hybrids and 4x4 camper vans ready to tow away from SEQ Campers on the Sunshine Coast, Queensland. Hand-picked Kimberley Kampers and Stockman Products stock with walk-around video for every van. Affordable off-road caravan to luxury off-grid options.`
+const description = `New and used off-road caravans, off-grid hybrids and 4x4 camper vans ready to tow away from SEQ Campers on the Sunshine Coast, Queensland. Hand-picked Kimberley Kampers and Stockman Products stock with walk-around video for every van. Affordable off-road caravan to luxury off-grid options.`
 ---
 
 <Site title="Off-road vans ready to tow" description={description}>
@@ -31,7 +32,7 @@ const description = `Used off-road caravans, off-grid hybrids and 4x4 camper van
     <div class="container">
       <div class="page-eyebrow" style="color:var(--gold);">SEQ and compare</div>
       <h1>Off-road vans ready to tow.</h1>
-      <p id="result-count">Used off-road caravans, off-grid hybrids and 4x4 camper vans ready to tow away from the Sunshine Coast. Every one hand-picked, inspected and walked through by Shane and the SEQ team.</p>
+      <p id="result-count">New and used off-road caravans, off-grid hybrids and 4x4 camper vans ready to tow away from the Sunshine Coast. Every one hand-picked, inspected and walked through by Shane and the SEQ team.</p>
     </div>
   </div>
 

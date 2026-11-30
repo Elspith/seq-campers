@@ -1,6 +1,7 @@
 ---
 /**
- * B-roll video tile for the USED stock listings page.
+ * B-roll video tile for the stock listings page (used vans plus new stock
+ * units; a new unit's sub-line reads "$price · New · Stock #").
  *
  * Sub-line: pass `showPrice` to swap the brand+year for the van's price -
  * used on /stock so the card shows "$price · Stock #" (per Kyle 16 Jul).
@@ -88,6 +89,8 @@ const leadText = showPrice ? priceLabel : modelLine
     {(leadText || stockTail) && (
       <div class="broll-sub">
         {leadText && <span class={showPrice ? 'broll-lead broll-price' : 'broll-lead'}>{leadText}</span>}
+        {showPrice && c.stockType === 'new' && <span class="broll-dot">·</span>}
+        {showPrice && c.stockType === 'new' && <span>New</span>}
         {leadText && stockTail && <span class="broll-dot">·</span>}
         {stockTail && <span>Stock #{stockTail}</span>}
       </div>

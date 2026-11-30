@@ -166,6 +166,14 @@ export async function getNewCaravans() {
   return getForSaleCaravans('new')
 }
 
+// /stock shows every van on the yard that is for sale: the used and
+// consignment vans, plus new stock units. New units still show on /new too,
+// from the same Sanity listing, so a price change or "Sold" applies to both
+// pages at once (Maud, 30 Nov 2026).
+export async function getStockCaravans() {
+  return getForSaleCaravans()
+}
+
 export async function getCaravan(slug) {
   // First fetch all caravans (cheap - just title/slug/_id) so we can
   // match the safe-slugified version against the cleaned slug requested.

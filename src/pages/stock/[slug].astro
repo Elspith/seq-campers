@@ -1,6 +1,6 @@
 ---
 import Site from '../../layouts/Site.astro'
-import { getAllCaravanPaths, getCaravan, sanityImage, sanitySrcset, conditionLabel, portableTextToHtml, isSalePhoto } from '../../lib/sanity.js'
+import { getAllCaravanPaths, getSoldCaravanPaths, getCaravan, sanityImage, sanitySrcset, conditionLabel, portableTextToHtml, isSalePhoto } from '../../lib/sanity.js'
 
 // Phase 1 (Brisbane Show 2026): in-page React configurator removed. The
 // "Build your spec" CTA now routes to /quote/{brand} - dedicated brand-aware
@@ -10,10 +10,16 @@ import { getAllCaravanPaths, getCaravan, sanityImage, sanitySrcset, conditionLab
 
 export async function getStaticPaths() {
   const caravans = await getAllCaravanPaths()
-  return caravans.map((c) => ({ params: { slug: c.slug } }))
+  // A sold van keeps its address, but the page only forwards to /sold/.
+  const sold = await getSoldCaravanPaths()
+  return [
+    ...caravans.map((c) => ({ params: { slug: c.slug }, props: { sold: false } })),
+    ...sold.map((c) => ({ params: { slug: c.slug }, props: { sold: true } })),
+  ]
 }
 
 const { slug } = Astro.params
+if (Astro.props.sold) return Astro.redirect('/sold/')
 const caravan = await getCaravan(slug)
 
 if (!caravan) return Astro.redirect('/stock')

@@ -289,6 +289,30 @@ export function safeSlug(input) {
   return s || null
 }
 
+/**
+ * Slugs of SOLD caravans, cleaned the same way as the for-sale ones. The
+ * listing page uses these to send an old link (an email, a bookmark, a
+ * Google result) to /sold/ once the van has sold, so nobody lands on
+ * "page not found". Slugs still in use by a for-sale van are left out.
+ */
+export async function getSoldCaravanPaths() {
+  const raw = await client.fetch(`
+    *[_type == "caravan" && status == "sold"] {
+      _id, title, "slug": slug.current
+    }
+  `)
+  const live = new Set((await getAllCaravanPaths()).map((c) => c.slug))
+  const seen = new Set()
+  const out = []
+  for (const c of raw) {
+    const slug = safeSlug(c.slug) || safeSlug(c.title)
+    if (!slug || live.has(slug) || seen.has(slug)) continue
+    seen.add(slug)
+    out.push({ slug, _id: c._id })
+  }
+  return out
+}
+
 export async function getAllCaravanPaths() {
   const raw = await client.fetch(`
     *[_type == "caravan" && status == "for-sale"] {
